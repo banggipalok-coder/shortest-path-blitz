@@ -30,6 +30,8 @@ def parse_ints(data):
         try:
             from json import loads
 
+            if b"\r" in data:  # CRLF would double the separators below
+                data = data.replace(b"\r\n", b"\n").replace(b"\r", b"\n")
             return loads(b"[" + data.strip().translate(_TR) + b"]")
         except Exception:
             pass  # irregular spacing etc.: fall back to the robust parser
@@ -60,7 +62,7 @@ def build_csr(ints, n, m, src_off, dst_off):
 
 
 def grouped(head, to, w, n, by_src, ans, shift, mask, dial_c):
-    INF = 10**18
+    INF = float('inf')
     pop = heappop
     push = heappush
     for s, targets in by_src.items():
@@ -120,7 +122,7 @@ def grouped(head, to, w, n, by_src, ans, shift, mask, dial_c):
 def bidirectional(fwd, rev, n, pairs, ans, shift, mask):
     fhead, fto, fw = fwd
     rhead, rto, rw = rev
-    INF = 10**18
+    INF = float('inf')
     pop = heappop
     push = heappush
     for (s, t), idxs in pairs.items():
